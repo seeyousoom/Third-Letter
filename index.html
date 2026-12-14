@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>세 번째 기록 — 수민</title>
+  <style>
+    @font-face {
+      font-family: 'CustomMaruBuri';
+      src: url('./MaruBuriOTF/MaruBuri-Bold.otf') format('opentype');
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #003049;
+      color: #f4f6f8;
+      font-family: 'CustomMaruBuri', 'MaruBuri', Georgia, serif;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px 90px;
+      min-height: 100vh;
+    }
+
+    .postcard-stack {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* 상단 바: 단계 표시 및 언어 전환 */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: #8faec0;
+    }
+
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.25);
+      transition: all 0.3s ease;
+    }
+
+    .step-dot.active {
+      width: 18px;
+      border-radius: 4px;
+      background-color: #f8f9fa;
+    }
+
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+      color: #8faec0;
+      cursor: pointer;
+      padding: 2px 4px;
+      transition: color 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: #ffffff;
+    }
+
+    .lang-btn.active {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* 화면 전환 애니메이션 */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      animation: cardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 1단계: LP 회전 + 추천 곡 3개 + 편지 아이콘 */
+    .lp-stage {
+      min-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .vinyl-disc {
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center,
+          #f8f9fa 0 34px,
+          #003049 35px 38px,
+          #051621 39px 68px,
+          #0f2c3d 69px 70px,
+          #051621 71px 102px,
+          #0f2c3d 103px 104px,
+          #051621 105px 111px,
+          transparent 112px
+        ),
+        conic-gradient(
+          from 0deg,
+          rgba(255, 255, 255, 0.12) 0deg 45deg,
+          transparent 45deg 160deg,
+          rgba(255, 255, 255, 0.08) 160deg 210deg,
+          transparent 210deg 360deg
+        ),
+        #031018;
+      box-shadow:
+        0 20px 44px rgba(0, 12, 20, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinLP 9s linear infinite;
+    }
+
+    .vinyl-disc::before {
+      content: "";
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background-color: #f8f9fa;
+      border: 1px solid #8faec0;
+      box-shadow: inset 0 0 0 4px #d9e3ea;
+    }
+
+    .vinyl-disc::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #003049;
+      border: 1px solid #8faec0;
+    }
+
+    @keyframes spinLP {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* 오늘의 추천 곡 리스트 */
+    .rec-box {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rec-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: #9ab7c7;
+      margin-bottom: 2px;
+    }
+
+    .rec-links {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rec-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-decoration: none;
+      color: #f4f6f8;
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      padding: 9px 13px;
+      font-size: 0.75rem;
+      box-shadow: 0 6px 16px rgba(0, 14, 24, 0.22);
+      transition: all 0.2s ease;
+    }
+
+    .rec-link:hover {
+      background-color: #f8f9fa;
+      color: #003049;
+      border-color: #f8f9fa;
+      transform: translateY(-1px);
+    }
+
+    .rec-arrow {
+      font-size: 0.72rem;
+      opacity: 0.8;
+    }
+
+    /* 편지 아이콘 버튼 */
+    .letter-trigger-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .envelope-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f8f9fa;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 14, 24, 0.28);
+      transition: all 0.22s ease;
+    }
+
+    .envelope-btn:hover {
+      background-color: #f8f9fa;
+      color: #003049;
+      border-color: #f8f9fa;
+      transform: translateY(-2px);
+    }
+
+    .envelope-label {
+      font-size: 0.69rem;
+      color: #9ab7c7;
+      letter-spacing: 0.04em;
+    }
+
+    /* 뒤로가기 버튼 */
+    .nav-action--back {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .arrow-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8f9fa;
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 14, 24, 0.22);
+      transition: all 0.22s ease;
+    }
+
+    .arrow-btn:hover {
+      background-color: #f8f9fa;
+      color: #003049;
+      border-color: #f8f9fa;
+    }
+
+    /* 공통 엽서 스타일 */
+    .postcard {
+      background-color: #f8f9fa;
+      color: #002133;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+      padding: 24px;
+      box-shadow:
+        0 18px 40px rgba(0, 12, 20, 0.35),
+        0 2px 6px rgba(0, 12, 20, 0.2);
+      position: relative;
+    }
+
+    .postcard::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(0, 48, 73, 0.07) 1px, transparent 0);
+      background-size: 16px 16px;
+      pointer-events: none;
+      border-radius: 4px;
+    }
+
+    /* 사진 엽서 */
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: #dde5eb;
+      border: 1px solid #c2cfd8;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      margin-top: 14px;
+      font-size: 0.74rem;
+      line-height: 1.65;
+      color: #003049;
+      min-height: 1.2em;
+    }
+
+    /* 편지 엽서 */
+    .letter-paper {
+      min-height: 420px;
+      padding: 30px 24px;
+      border: 1px dashed #9fb5c4;
+      background-color: #fbfcfd;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .letter-greeting {
+      font-size: 0.86rem;
+      line-height: 1.85;
+      color: #003049;
+    }
+
+    .letter-body {
+      font-size: 0.8rem;
+      line-height: 1.95;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      color: #002133;
+    }
+
+    .letter-body p {
+      text-indent: 0.4em;
+    }
+
+    .letter-sign {
+      font-size: 0.78rem;
+      line-height: 1.85;
+      text-align: right;
+      margin-top: 16px;
+      white-space: pre-line;
+      color: #4a6b7c;
+    }
+
+    /* 숨김 처리 */
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 28px 14px 72px;
+      }
+
+      .vinyl-disc {
+        width: 200px;
+        height: 200px;
+      }
+
+      .postcard {
+        padding: 18px;
+      }
+
+      .letter-paper {
+        min-height: 360px;
+        padding: 22px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="postcard-stack">
+    <!-- 상단 바: 단계 표시점 + 언어 선택 버튼 -->
+    <div class="top-bar">
+      <div class="step-indicator" aria-hidden="true">
+        <span class="step-dot active" id="dot-1"></span>
+        <span class="step-dot" id="dot-2"></span>
+      </div>
+
+      <nav class="lang-switch" aria-label="언어 선택">
+        <button type="button" class="lang-btn active" data-lang="ko">KR</button>
+        <span>/</span>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </nav>
+    </div>
+
+    <!-- [1단계 화면] LP 회전 + 오늘의 추천 곡 3개 + 편지 아이콘 -->
+    <section id="stage-lp" class="stage lp-stage" aria-label="LP 화면">
+      <div class="vinyl-disc" role="img" aria-label="돌아가는 LP판"></div>
+
+      <div class="rec-box">
+        <div class="rec-title lang-ko">오늘의 추천 곡</div>
+        <div class="rec-title lang-en hidden">TODAY'S PICKS</div>
+
+        <div class="rec-links">
+          <a
+            class="rec-link"
+            href="https://youtu.be/SqDjQPoJxiw?si=VsR_YU21TPCXezut"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="lang-ko">01 · Sarah Cothran / As The World Caves In</span>
+            <span class="lang-en hidden">01 · Sarah Cothran / As The World Caves In</span>
+            <span class="rec-arrow">↗</span>
+          </a>
+
+          <a
+            class="rec-link"
+            href="https://youtu.be/hMQmuXnZCCg?si=MXfr5g-duhrmlVul"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="lang-ko">02 · 신지훈 / 시가 될 이야기</span>
+            <span class="lang-en hidden">02 · Shin Ji Hoon / A story that will turn into a poem</span>
+            <span class="rec-arrow">↗</span>
+          </a>
+
+          <a
+            class="rec-link"
+            href="https://youtu.be/7AwFBTzlVIU?si=pWL2WfvGxbRHhu8O"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="lang-ko">03 · 정우 / 낡은 괴담</span>
+            <span class="lang-en hidden">03 · JUNGWOO / cumulus</span>
+            <span class="rec-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="letter-trigger-wrap">
+        <button
+          type="button"
+          class="envelope-btn"
+          id="to-letter-btn"
+          aria-label="편지 읽기"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m22 6-10 7L2 6" />
+          </svg>
+        </button>
+        <span class="envelope-label lang-ko">편지 읽기</span>
+        <span class="envelope-label lang-en hidden">Read letter</span>
+      </div>
+    </section>
+
+    <!-- [2단계 화면] 사진 엽서 + 편지 엽서 -->
+    <div id="stage-letter" class="stage hidden">
+      <div class="nav-action--back">
+        <button type="button" class="arrow-btn" id="to-lp-btn">
+          <span aria-hidden="true">←</span>
+          <span class="lang-ko">LP 화면으로</span>
+          <span class="lang-en hidden">Back to LP</span>
+        </button>
+      </div>
+
+      <!-- 사진 엽서 -->
+      <section class="postcard postcard--photo" aria-label="사진 엽서">
+        <div class="photo-frame">
+          <img src="./image.jpg" alt="12월 중순의 기록 사진" />
+        </div>
+        <div class="photo-caption lang-ko">2026년 12월의 한가운데에서 당신께 드리는 편지</div>
+        <div class="photo-caption lang-en hidden">A letter sent to you from the middle of December 2026</div>
+      </section>
+
+      <!-- 편지 엽서 -->
+      <section class="postcard postcard--letter" aria-label="편지 엽서">
+        <!-- 한국어 편지 내용 -->
+        <div class="letter-paper lang-ko">
+          <div class="letter-greeting">안녕하세요?</div>
+          <div class="letter-body">
+            <p>벌써 12월의 반절이 지났습니다. 그곳의 거리는 크리스마스트리와 캐럴로 가득 찼나요? 이곳은 오늘 싸라기눈이 가득 내렸습니다. 학교 앞엔 크리스마스 마켓이 한창이에요. 이번 크리스마스는 혼자가 아닌 새로 사귄 친구들과 보낼 생각입니다. 당신은 어떤 겨울을 보내고 계신가요? 안부 전합니다.</p>
+
+            <p>요즘 부쩍 사랑을 하고 싶단 생각을 합니다. 외로운 걸까? 사랑받고 싶은 걸까? 혼자 가만두고 이유를 쫓다 우연히 읽은 사랑 시 한 구절에 아, 나는 누군가를 사랑하고 싶은 거구나 깨달았습니다. 온 마음 다 해 누군가를 좋아하고 싶다는 열망에 더 가까운 것 같기도 합니다. 사랑은 나누지 않고 혼자 끌어안고 있는 것만으로도 기분 좋아지는 참 비범한 존재임을 새삼 깨닫습니다. 여전히 이루어질 수 없는 사랑은 상상만으로도 너무 슬픕니다. 이전엔 사랑해서 놓아준다는 건 말도 안 되는 핑계라고만 생각했었는데, 어느 순간 그 말을 조금은 이해할 수 있게 되었습니다. 내가 선인장처럼 뾰족한 가시 하나를 달고 있다면, 그게 내가 사랑하는 사람을 아프게 한다면, 나는 그 가시 없이 살 수 없는 사람이라면, 그 사람도 내가 결핍을 끌어안고 살아가길 원치 않는다면. 나 역시 그 사람이 나 때문에 힘들지 않길 바라는 마음입니다. 우리가 가졌던 게 얼마나 소중한지 아는 만큼 우리는 더 슬퍼할 겁니다. 사랑을 한다는 건 내가 슬퍼할 이유가 하나 더 생기는 것이란 문장을 읽은 적이 있습니다. 사랑 시를 쌓아두고 종일 읽고 싶은 날입니다.</p>
+
+            <p>질문은 애정의 척도가 될 수 있다고 생각합니다. 아무래도 제가 질문받는 것을 좋아하는 사람이라 그런 듯합니다. 어떤 질문을 받을 때 가장 신이 나냐고 누군가 제게 묻는다면, 저는 좋아하는 노래가 무엇이냐는 질문을 받았을 때라고 답할 겁니다. 제가 좋아하는 노래는 전부 좋아하게 된 이유와 사연이 내포되어있거든요. 허회경의 ‘오 사랑아’를 들으면 스물셋, 밤 10시 반 호주 브리즈번에서 일을 끝내고 몰래 눈물을 흘리며 집으로 돌아가던 버스 안이 기억나고, 백예린 ‘산책’을 들으면 이문동 버스정류장에서 더운 매연을 마시며 좋아하는 친구를 떠올리던 순간이 떠오릅니다. 또 예빛의 검정치마 커버곡을 들었을 땐 동선동 밤 산책하던 때가, chicken97(구 msftz) 노래는 스무 살 밤새워 공부하고 첫 차 타고 돌아가던 텅 빈 월곡역 도로가 눈앞에 그려져요. 말도 안 되게 아주 세세하게요. 좋아하는 것들은 그 이유가 명확합니다. 그 이유가 셀 수 없이 많을 땐 뭉뚱그려 ‘그냥, 그 존재라서 좋아’라고 간단히 대답합니다. 전엔 이 대답이 가볍게만 느껴졌는데 이렇게 보니 사랑스러운 것 같기도 합니다. ‘그냥’이라는 단어의 발음이 제법 귀엽지 않나요?</p>
+
+            <p>새해가 밝아오면 잔뜩 힘이 주어 볼펜으로 꾹꾹 새로운 제 포부를 눌러씁니다. 이제는 안 하면 아쉬운 저의 연례행사 같은 거예요. 하고 싶은 것도, 되고 싶은 것도 참 많은 저라 노트 한 바닥을 단숨에 채워버립니다. 꿈을 향해 달려가면서 무엇을 이루었는지 되새기다 보면 이룬 것보다 포기한 게 더 많아요. 제게 ‘포기’는 절망이 아닌 용기라는 카테고리에 분류되어있습니다. 도전보다 포기가 더 힘들다는 걸 깨달은 순간이 있거든요. 포기에 관해 비유를 해보자면, 포기는 애초에 가보지 않은 길을 마주하는 것과 끝이 보이지 않는 골목 어귀를 기웃대는 것 같습니다. 어릴 적 싱어송라이터를 꿈꾸었던 적이 있어요. 지금도 노래를 잘하는 것에 대한 로망이 있습니다만 제가 그쪽엔 영 재능이 없다는 것을 너무 잘 알아 로망으로만 잘 품고 있습니다. 만약 제가 그때 계속 고집을 부렸다면 아마 전 이렇게 멀리 오지 못했을 거예요. 일말의 가능성에 중독되어 평생을 혹시 모를 희망에 목매 살았겠지요. 한 편으론 나는 그런 가능성을 가지고 태어나지 못했다는 사실이 참 애달프기도 합니다. 어릴 적 당연하게 꾸었던 꿈이 실상은 내가 가진 현실과 너무 멀리 떨어져있다면, 그 거리감을 어떻게 다 견뎌내야 하는지. 저는 아직도 잘 모르겠습니다. 그래서 아직도 어떠한 가능성에 목을 매고 빛을 내려 애쓰고 있어요. 어쩌다 타인의 삶을 목격할 때 감히 이런 질문을 한 적 있습니다. 정말 괜찮아? 이대로 살다 모든 게 끝이 나도? 어린 날의 당신이 꿈꾸었던 게 분명 있지 않았어? 어리석다는 것을 압니다. 직업엔 귀천이 없고, 어떤 삶 하나 의미 없지 않은 것이 없으니. 제가 평생 가지지 못할 그들의 삶을 함부로 이야기할 자격도 없는데도 왜 저는 자꾸 슬퍼지는 걸까요. 어떤 용기는 슬픔이 잔뜩 묻어있음을, 그 슬픔을 끝내 감당할 자신이 없어 계속해서 뒤를 돌아봅니다.</p>
+
+            <p>쓸모에 관하여 생각합니다. 무기력함은 저의 가장 큰 약점이에요. 쓸모를 잃으면 저는 더 나약해집니다. 자꾸 의미를 쫓아 깊게 파고들어요. 세상엔 쓸모없는 게 없답니다. 짧은 속눈썹 한 가닥도 다 제 쓸모를 한대요. 저는 욕심이 많아 거대한 쓸모를 원합니다. 대단한 사람이 되고 싶어요. 감탄이 절로 나오는, 누군가의 뒤통수를 팍! 칠 수 있는 메시지를 짜잔- 하고 보여주고 싶어요. 저의 쓸모는 딱 그런 거였으면 좋겠어요. 어쩌다 이런 열망을 가진 사람이 되었나 되짚어보면 옳고 그름을 분명히 갈라야 하는 저의 성정이 가장 유력한 근원입니다. 어렸을 때부터 ‘정의’란 단어만 보면 왜 이리 가슴이 뛰던지. 솔직히 터놓자면 바른 사람이 되겠단 저의 마음은 순수한 의지라기보단 허세에 더 가깝습니다. 겁은 많으면서 왜 이렇게 몸집을 한껏 부풀리는 지 가끔은 저조차도 웃음을 참을 수 없습니다. 예전엔 모두가 저와 똑같은 설렘을 가지고 사는 줄 알았어요. 소시민적 사고를 하는 사람을 이해하지 못했던 때가 있습니다. 소소하고 작은 행복에 만족하지 못하는 자신을 겉멋이 잔뜩 든 이상주의자인가 의심했습니다. 지금은 그런 자신을 인지하고 인정했습니다. 가끔 생각만큼 멋지지 않은 제 모습에 상실감을 느끼기도 합니다. 역설적으로 누가 제게 원하는 것 그 이상의 감상평을 건네면 부끄러워 숨어버리곤 합니다. 이런 저를 정의할 수 있는 말은 아직도 찾지 못했습니다. 굳이 따져보자면 저는 행동주의적 사고자에 조금 더 가깝지 않나 지레짐작해 봅니다.</p>
+
+            <p>요즘 제가 가장 슬퍼하고 있는 주제는 ‘차별’입니다. 지금 우리는 ‘페미니즘 과도기’를 살아가고 있습니다. 제가 처음으로 차별받으며 살고 있다 실감하게 된 건 고등학생이 되고서부터입니다. 정확히는 페미니즘을 알게 되고부터라고 할 수 있겠습니다. 처음으로 마주한 차별은 제가 ‘여성’이라서 받는 차별이었습니다. 저는 아직도 차별받고 있습니다. 이 방 안에 앉아 글을 쓰는 이 순간에도요. 모든 건물의 벽 두께가 남성 인체를 기반으로 공학 설계가 되었다는 것을 알고 있나요? 저는 우월주의에서 벗어나 평등에 관해 이야기하고 있습니다. 저에게 평등은 모두에게 똑같은 대우를 해주는 것이 아닙니다. 모두가 똑같은 대우를 받을 수 있도록 우리가 서 있는 구조를 바꾸는 것입니다. 만약 평등한 사회를 만드는 과정에서 잃은 것이 있다면 그건 애초에 당신의 것이 아니었다는 것을 인지하길 바랍니다. 과도기에 한 가운데서 내가 그 결과와 영광을 누리지 못하는 것에 대한 슬픔이 몰아칠 땐 나 역시 이전에 살았던 역사 덕분에 오늘을 연명하고 마음껏 누릴 수 있음을 상기해 주세요. 우린 또 또 다른 과도기로 향하고 있습니다.</p>
+
+            <p>내가 ‘나’로 살아가는 것이 위험한 세상에 살아보셨나요? 차별과 혐오는 생각지도 못한 곳까지 파고들어 우리를 위협합니다. 평소처럼 대중교통을 타고 학교에 가는 길 갑자기 모르는 누군가에게 죽임을 당할 수 있다는 게 러시안룰렛 같다는 생각이 듭니다. 단순히 운이 나빠서 그런 거라 치부할 문제가 아닙니다. 운이 좋아서 살았다, 안도하고 싶지도 않습니다. 해외에서 살다 보면 한국인들은 과도한 경쟁에 피 터지게 살아간다는 편견을 꽤 자주 마주합니다. 처음엔 어느 정도 그 말에 동의했던 것도 같습니다. 나조차 그 경쟁을 피해 이곳에 왔을지도 모르겠다는 생각 때문에요. 그렇지만 자본주의가 과열시킨 경쟁이 한국에만 존재한다는 생각이 차별적으로 들리기 시작했어요. 모순되게도 한국인은 지극히 개인적이다가도 참 오지랖이 넓습니다. 철저한 경쟁 사회였다면 정을 나누는 문화들은 진작에 다 멸종해 버렸을 거예요. 만약 또 제게 그런 무례한 차별을 누군가 던진다면 저는 이렇게 대답할 겁니다. Better than being lazy. 우리 참 성실하게 살아왔잖아요. 그 성실함을 저마저 몰라준다면 그건 너무 자존심이 상할 것 같습니다. 그냥 사람으로 사는 게 왜 이렇게 힘이 들까요? 저를 아시안으로, 여성으로, 젊은 사람으로, 외국인으로, 어떤 사람이 아닌, 그냥 ‘사람’으로 봐주었으면 좋겠습니다. 우리가 온전히 ‘사람'으로 불리고 그렇게 살았으면 좋겠어요. 내가 가진 어떠한 특징도 타인에게 약점이 되지 않는 시대가 오길 간절하게 바랍니다. 저는 그날을 위해 투쟁하겠습니다.</p>
+
+            <p>제 확고한 의지가 담긴 문장에 ‘투쟁’이란 단어가 필요하다는 게 참 서글픕니다. 여기서 싸운다는 단어의 의미는 너무 많은 게 복합적으로 함축되어 있습니다. 굴복하지 않고 대항하겠다는 뜻입니다. 아는 만큼 보인다는 말이 무겁게 이해되는 나날입니다. 세상이 무섭다 움츠러들지 마십시오. 슬픔에 너무 오래 가라앉지 마십시오. 우리가 지지 않는다는 것을 알고 있습니다. 결국엔 선이 이긴다는 것을 믿습니다. 오스트리아 린츠 한구석에서 당신이 당신이라는 이유로 응원하는 숨이 여기 살아있습니다. 오늘도 당신을 위해 기도하겠습니다. 우리가 부디 자연사하길 바랍니다.</p>
+          </div>
+          <div class="letter-sign"></div>
+        </div>
+
+        <!-- 영어 편지 내용 -->
+        <div class="letter-paper lang-en hidden">
+          <div class="letter-greeting">Hello,</div>
+          <div class="letter-body">
+            <p>Half of December has already passed. Are the streets over there full of Christmas trees and carols? Here, fine grainy snow fell thickly today. The Christmas market is in full swing in front of my school. This Christmas I plan to spend it not alone but with the new friends I've made. What kind of winter are you having? Sending my regards.</p>
+
+            <p>Lately I keep thinking that I want to fall in love. Am I lonely? Do I want to be loved? I left myself alone and chased the reason, and a line from a love poem I happened to read made me realize: ah, I want to love someone. It may be closer to a longing to like someone with my whole heart. I'm realizing again what a remarkable thing love is: just holding it by yourself, without sharing it, feels good. Still, a love that can never come true is far too sad even to imagine. I used to think "I let you go because I love you" was a ridiculous excuse, but at some point I came to understand it a little. If I carry one sharp thorn like a cactus, and it hurts the person I love, and I can't live without that thorn, and that person, too, doesn't want me to live embracing what I'd lack, then I also hope they won't suffer because of me. The more we know how precious what we had was, the more we'll grieve. I once read the sentence, "To love is to have one more reason to be sad." It's a day when I want to stack up love poems and read them all day.</p>
+
+            <p>I think questions can be a measure of affection. Probably because I'm someone who loves being asked questions. If someone asked me which question excites me most, I'd say being asked what my favorite song is, because every song I love holds the reason and story of how I came to love it. When I hear 허회경's '오 사랑아', I remember being twenty-three, 10:30 at night in Brisbane, Australia, on the bus home after work, crying secretly. 백예린's '산책' brings back a bus stop in Imun-dong, breathing hot exhaust fumes while thinking of a friend I liked. When I heard 예빛's cover of a 검정치마 song, it was my night walks in Dongseon-dong, and chicken97 (formerly msftz) puts me on the empty road by Wolgok Station at twenty, after studying all night, heading home on the first train. In absurdly fine detail. The things I love have clear reasons. When the reasons are too many to count, I lump them together and simply answer, "그냥, I like it because it's what it is." That answer used to feel flimsy to me, but now it seems rather lovable. Doesn't the sound of the word "그냥" seem kind of cute?</p>
+
+            <p>When the new year dawns, I grip a ballpoint pen and press my new aspirations hard into the page. It has become my annual ritual, one I'd feel sorry to skip. I want to do and be so many things that I fill a page of my notebook in one go. Running toward my dreams and looking back at what I've achieved, I find I've given up more than I've accomplished. For me, giving up is filed not under despair but under courage, because there was a moment I realized giving up is harder than trying. As a metaphor, giving up is like facing a road you never walked in the first place, or peering into the mouth of an alley whose end you can't see. As a child I dreamed of becoming a singer-songwriter. I still have a romantic longing to sing well, but I know too well that I have no talent there, so I keep it only as a longing. If I had kept insisting back then, I probably wouldn't have come this far. Addicted to the faintest chance, I'd have spent my whole life hanging on a hope that might never come. On the other hand, it also pains me that I wasn't born with that kind of possibility. If a dream you naturally dreamed as a child sits far from the reality you have, how do you endure that distance? I still don't know. That's why I'm still holding on to some possibility, trying to shine. Whenever I glimpsed other people's lives, I dared to ask: Are you really okay? If everything ends while you live like this? Didn't you surely dream of something when you were young? I know it's foolish. There's no high or low in any job, and no life is without meaning. I have no right to speak carelessly about lives I will never have, so why do I keep feeling sad? Some courage comes soaked in sadness, and not confident I can bear that sadness in the end, I keep looking back.</p>
+
+            <p>I think about usefulness. Lethargy is my greatest weakness. When I lose my usefulness, I grow weaker. I keep chasing meaning and digging deeper. They say nothing in this world is useless, that even a single short eyelash does its job. I'm greedy, so I want a grand usefulness. I want to be an impressive person. I want to show, ta-da, a message that makes people gasp and whacks someone on the back of the head. I hope that's exactly what my usefulness will be. When I trace how I became someone with this desire, the likeliest source is my nature, which has to separate right from wrong clearly. Since childhood, my heart has raced at the word "justice." Honestly, my wish to be a righteous person is closer to bravado than pure will. I'm a coward who puffs herself up so much that even I sometimes can't stop laughing. I used to think everyone lived with the same flutter I did. There was a time I couldn't understand people who think like 소시민. I doubted whether I was a pretentious idealist who couldn't be satisfied with small, modest happiness. Now I've recognized and accepted that about myself. Sometimes I feel a sense of loss at not being as cool as I imagined. Paradoxically, when someone gives me more praise than I wanted, I get embarrassed and hide. I still haven't found a word that defines me. If I had to guess, I'm somewhat closer to a thinker who thinks in terms of action.</p>
+
+            <p>The subject that saddens me most these days is "discrimination." We are living through a "transitional period of feminism." The first time I truly felt I was being discriminated against was in high school, or more precisely, once I learned about feminism. The first discrimination I faced was because I am a "woman." I'm still discriminated against, even now, as I sit in this room writing. Did you know the wall thickness of every building was engineered based on the male body? I'm talking about equality, apart from any supremacy. To me, equality doesn't mean giving everyone identical treatment. It means changing the structure we stand on so that everyone can be treated equally. If you lose something in the process of building an equal society, please recognize it was never yours to begin with. When sadness crashes over you at not enjoying the results and glory while standing in the middle of the transition, remind yourself that I, too, get by and enjoy today thanks to the history that came before. We are already heading toward another transitional period.</p>
+
+            <p>Have you ever lived in a world where being "me" is dangerous? Discrimination and hatred seep into places you'd never imagine and threaten us. Riding public transit to school as usual, the thought that a stranger could suddenly kill me feels like Russian roulette. It isn't a problem I can write off as bad luck, and I don't want to feel relieved, thinking, "I lived because I was lucky." Living abroad, I quite often run into the stereotype that Koreans live bloodied by excessive competition. At first I somewhat agreed, since I thought maybe I too had come here to escape that competition. But the idea that competition overheated by capitalism exists only in Korea started to sound discriminatory to me. Paradoxically, Koreans are extremely individualistic and yet full of 오지랖. In a truly cutthroat society, the culture of sharing 정 would have gone extinct long ago. If someone throws that kind of rude discrimination at me again, I'll answer: Better than being lazy. We've lived so diligently. If even I didn't acknowledge that diligence, my pride would be hurt too much. Why is it so hard just to live as a person? I want to be seen not as an Asian, a woman, a young person, a foreigner, or any kind of person, but just as a "person." I wish we could be called "people" in full and live that way. I fervently hope for an age when none of my traits becomes a weakness in anyone else's eyes. I will fight for that day.</p>
+
+            <p>It saddens me that a sentence carrying my firm will needs the word "fight." Here, "fight" compresses many meanings at once. It means to refuse to give in and to resist. These are days when I understand "the more you know, the more you see" as something heavy. Don't shrink back out of fear of the world. Don't stay sunk in sadness for too long. We know we won't lose. I believe that in the end, good wins. In a corner of Linz, Austria, there is a breath here, alive, cheering for you simply because you are you. Today, too, I will pray for you. I hope we all die of natural causes.</p>
+          </div>
+          <div class="letter-sign"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const buttons = document.querySelectorAll('.lang-btn');
+    const koElements = document.querySelectorAll('.lang-ko');
+    const enElements = document.querySelectorAll('.lang-en');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.lang;
+
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (selected === 'ko') {
+          koElements.forEach((el) => el.classList.remove('hidden'));
+          enElements.forEach((el) => el.classList.add('hidden'));
+          document.documentElement.lang = 'ko';
+        } else {
+          enElements.forEach((el) => el.classList.remove('hidden'));
+          koElements.forEach((el) => el.classList.add('hidden'));
+          document.documentElement.lang = 'en';
+        }
+      });
+    });
+
+    const stageLp = document.getElementById('stage-lp');
+    const stageLetter = document.getElementById('stage-letter');
+    const toLetterBtn = document.getElementById('to-letter-btn');
+    const toLpBtn = document.getElementById('to-lp-btn');
+    const dot1 = document.getElementById('dot-1');
+    const dot2 = document.getElementById('dot-2');
+
+    toLetterBtn.addEventListener('click', () => {
+      stageLp.classList.add('hidden');
+      stageLetter.classList.remove('hidden');
+      dot1.classList.remove('active');
+      dot2.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    toLpBtn.addEventListener('click', () => {
+      stageLetter.classList.add('hidden');
+      stageLp.classList.remove('hidden');
+      dot2.classList.remove('active');
+      dot1.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
